@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tables Douae">
+<title>Tables — Café Douae</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0;}
+html,body{height:100%;background:var(--bg);font-family:Inter,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;overflow:hidden;}
+button{font-family:inherit;cursor:pointer;border:none;background:none;touch-action:manipulation;}
+input,select{font-family:inherit;font-size:16px;}
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-thumb{background:#E7EAEE;border-radius:4px;}
+:root{
+  --bg:#F7F8FA; --surface:#fff; --line:#E7EAEE;
+  --ink:#16181D; --ink2:#6B7280; --ink3:#9CA3AF;
+  --orange:#FF7A45; --orange-d:#E8622A; --orange-bg:#FFF1EA;
+  --teal:#0EA5A4; --teal-d:#0C8786; --teal-bg:#E8FBFA;
+  --green:#22C55E; --green-bg:#DCFCE7;
+  --red:#EF4444; --red-bg:#FEE2E2;
+  --amber:#F59E0B; --amber-bg:#FEF3C7;
+  --violet:#7C5CFF; --violet-bg:#EDE9FF;
+  --r:14px; --sh:0 1px 3px rgba(16,18,21,.06),0 4px 12px rgba(16,18,21,.08);
+  --sh-lg:0 8px 30px rgba(16,18,21,.14);
+}
+.disp{font-family:Outfit,sans-serif;}
+.mono{font-family:"JetBrains Mono",monospace;}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 20px;border-radius:10px;font-weight:700;font-size:14px;transition:.15s;}
+.btn-primary{background:var(--orange);color:#fff;box-shadow:0 4px 14px rgba(255,122,69,.3);}
+.btn-primary:active{transform:scale(.97);}
+.btn-ghost{background:var(--surface);color:var(--ink2);border:1.5px solid var(--line);}
+.btn-danger{background:var(--red);color:#fff;}
+.btn-green{background:var(--green);color:#fff;}
+.btn-teal{background:var(--teal);color:#fff;}
+.btn-sm{padding:7px 13px;font-size:12.5px;border-radius:8px;}
+.btn:disabled{opacity:.4;cursor:not-allowed;}
+
+/* ── FORM ── */
+.field{display:flex;flex-direction:column;gap:5px;}
+.field label{font-size:10.5px;font-weight:700;color:var(--ink2);text-transform:uppercase;letter-spacing:.05em;}
+.field input,.field select{background:var(--bg);border:1.5px solid var(--line);color:var(--ink);padding:10px 12px;border-radius:10px;}
+.field input:focus,.field select:focus{outline:none;border-color:var(--orange);background:#fff;}
+
+/* ── MODAL ── */
+.modal-bg{position:fixed;inset:0;background:rgba(16,18,21,.5);display:none;align-items:center;justify-content:center;z-index:200;padding:14px;}
+.modal-bg.active{display:flex;}
+.modal{background:var(--surface);border-radius:22px;padding:24px;width:100%;max-width:440px;max-height:90vh;overflow:auto;box-shadow:var(--sh-lg);}
+.modal h3{font-family:Outfit,sans-serif;font-size:20px;font-weight:800;margin:0 0 16px;}
+.sep{height:1px;background:var(--line);margin:14px 0;}
+.row{display:flex;gap:10px;flex-wrap:wrap;}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 22px;border-radius:30px;font-size:13.5px;font-weight:600;z-index:300;transition:.25s;white-space:nowrap;box-shadow:var(--sh-lg);}
+.toast.error{background:var(--red);}
+.toast.success{background:var(--green);}
+.toast.hidden{opacity:0;transform:translateX(-50%) translateY(8px);pointer-events:none;}
+
+/* ══════════════════════════════════════
+   LOGIN
+══════════════════════════════════════ */
+#login-screen{position:fixed;inset:0;background:linear-gradient(160deg,#FFF8F3,#F7F8FA 55%,#EFF8F7);z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:20px;}
+#login-screen.hidden{display:none;}
+.login-logo{text-align:center;}
+.login-logo .ln{font-family:Outfit,sans-serif;font-size:32px;font-weight:800;margin-top:8px;}
+.login-logo .ls{font-size:13px;color:var(--ink2);margin-top:3px;}
+.pin-who{font-size:17px;font-weight:700;font-family:Outfit,sans-serif;}
+.pin-dots{display:flex;gap:12px;}
+.pin-dot{width:13px;height:13px;border-radius:50%;border:2px solid var(--orange);transition:.15s;}
+.pin-dot.filled{background:var(--orange);}
+.pin-grid{display:grid;grid-template-columns:repeat(3,72px);gap:11px;}
+.pin-key{width:72px;height:72px;border-radius:50%;background:var(--surface);border:1.5px solid var(--line);font-size:23px;font-weight:600;box-shadow:var(--sh);transition:.1s;}
+.pin-key:active{background:var(--orange);color:#fff;border-color:var(--orange);}
+.pin-err{color:var(--red);font-size:13px;min-height:18px;}
+
+/* ══════════════════════════════════════
+   APP SHELL
+══════════════════════════════════════ */
+#app{display:none;flex-direction:column;height:100vh;overflow:hidden;}
+#app.active{display:flex;}
+
+/* TOPBAR */
+#topbar{height:56px;background:var(--surface);border-bottom:1.5px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 16px;flex-shrink:0;gap:10px;}
+#topbar .tl{display:flex;align-items:center;gap:10px;}
+#topbar .vt{font-family:Outfit,sans-serif;font-size:16px;font-weight:800;}
+#clock{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--orange);font-weight:600;}
+#btn-logout{background:var(--red);color:#fff;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:700;}
+
+/* TABS */
+#section-nav{display:flex;gap:8px;padding:12px 14px;background:var(--surface);border-bottom:1.5px solid var(--line);flex-shrink:0;}
+.sec-tab{padding:8px 20px;border-radius:30px;font-size:13px;font-weight:700;color:var(--ink2);background:var(--bg);transition:.13s;}
+.sec-tab[data-sec="cafe"].active{background:var(--orange);color:#fff;}
+.sec-tab[data-sec="terrasse"].active{background:var(--teal);color:#fff;}
+.sec-tab[data-sec="rapport"].active{background:var(--violet);color:#fff;}
+.sec-tab[data-sec="admin"].active{background:var(--ink);color:#fff;}
+
+/* LEGEND */
+#legend{display:flex;gap:14px;padding:8px 16px;background:var(--bg);border-bottom:1px solid var(--line);flex-shrink:0;flex-wrap:wrap;}
+.leg-item{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--ink2);font-weight:600;}
+.leg-dot{width:10px;height:10px;border-radius:50%;}
+
+/* TABLE GRID */
+#table-grid-wrap{flex:1;overflow:auto;padding:14px;}
+#table-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;}
+
+/* TABLE CARD */
+.table-card{background:var(--surface);border-radius:var(--r);border:2px solid var(--line);padding:12px 10px;text-align:center;cursor:pointer;transition:.15s;position:relative;}
+.table-card:active{transform:scale(.96);}
+.table-card.free{border-color:var(--line);}
+.table-card.free:hover{border-color:var(--green);box-shadow:var(--sh);}
+.table-card.occupied{border-color:var(--amber);background:var(--amber-bg);}
+.table-card.occupied:hover{border-color:var(--orange);box-shadow:var(--sh);}
+.table-card.inactive{opacity:.35;cursor:not-allowed;}
+.table-card .tc-label{font-family:Outfit,sans-serif;font-size:20px;font-weight:800;margin-bottom:4px;}
+.table-card .tc-status{font-size:10.5px;font-weight:600;color:var(--ink3);}
+.table-card .tc-server{font-size:10.5px;font-weight:700;color:var(--orange);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.table-card .tc-total{font-size:11px;font-weight:800;color:var(--amber);font-family:"JetBrains Mono",monospace;margin-top:3px;}
+.table-card .tc-time{font-size:9.5px;color:var(--ink3);margin-top:2px;}
+.table-card .free-dot{position:absolute;top:8px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--green);}
+.table-card .occ-dot{position:absolute;top:8px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--amber);animation:blink 2s infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.4;}}
+
+/* ── ORDER PANEL (modal full) ── */
+.order-modal{max-width:680px!important;padding:0!important;border-radius:22px;overflow:hidden;}
+.om-head{background:var(--ink);color:#fff;padding:18px 22px;display:flex;align-items:center;justify-content:space-between;}
+.om-head .om-title{font-family:Outfit,sans-serif;font-size:19px;font-weight:800;}
+.om-head .om-sub{font-size:12px;opacity:.6;margin-top:2px;}
+.om-body{display:flex;height:520px;overflow:hidden;}
+.om-products{flex:1;display:flex;flex-direction:column;border-right:1.5px solid var(--line);overflow:hidden;}
+.om-prod-ctrl{padding:10px 12px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:7px;flex-shrink:0;}
+.om-cat-tabs{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;}
+.om-cat-tabs::-webkit-scrollbar{height:0;}
+.om-cat-tab{padding:5px 13px;border-radius:20px;font-size:11.5px;font-weight:700;background:var(--bg);color:var(--ink2);white-space:nowrap;flex-shrink:0;}
+.om-cat-tab.active{background:var(--violet);color:#fff;}
+.om-grid{flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:7px;overflow-y:auto;padding:10px 12px;align-content:start;}
+.om-prod-card{background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:9px 8px;text-align:left;cursor:pointer;transition:.13s;}
+.om-prod-card:hover{border-color:var(--orange);background:var(--orange-bg);}
+.om-prod-card:active{transform:scale(.95);}
+.om-prod-card .op-ico{font-size:20px;line-height:1;margin-bottom:4px;}
+.om-prod-card .op-nm{font-size:11px;font-weight:700;line-height:1.3;min-height:26px;}
+.om-prod-card .op-pr{font-size:10.5px;font-weight:800;color:var(--orange);font-family:"JetBrains Mono",monospace;margin-top:4px;}
+.om-ticket{width:240px;display:flex;flex-direction:column;overflow:hidden;flex-shrink:0;}
+.om-ticket-head{padding:10px 12px;border-bottom:1px dashed var(--line);text-align:center;flex-shrink:0;}
+.om-ticket-head .ot-shop{font-family:Outfit,sans-serif;font-size:14px;font-weight:800;}
+.om-ticket-head .ot-meta{font-size:10px;color:var(--ink2);margin-top:2px;}
+.om-items{flex:1;overflow-y:auto;padding:6px 10px;}
+.om-line{display:flex;align-items:center;gap:4px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:12px;}
+.om-line .ol-name{flex:1;font-weight:600;}
+.ol-qty{display:flex;align-items:center;gap:3px;}
+.ql-btn{width:20px;height:20px;border-radius:5px;background:var(--bg);font-size:11px;font-weight:800;line-height:1;}
+.om-price{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink2);}
+.om-rm{color:var(--red);font-size:11px;}
+.om-totals{padding:8px 10px;border-top:1px dashed var(--line);flex-shrink:0;}
+.om-tot-row{display:flex;justify-content:space-between;font-size:12.5px;padding:2px 0;}
+.om-tot-row.total{font-weight:800;font-size:16px;border-top:1.5px solid var(--line);margin-top:5px;padding-top:6px;}
+.om-actions{padding:8px 10px 12px;display:flex;flex-direction:column;gap:6px;flex-shrink:0;border-top:1px solid var(--line);}
+.om-actions select,.om-actions input{background:var(--bg);border:1.5px solid var(--line);color:var(--ink);padding:8px 10px;border-radius:10px;font-size:15px;width:100%;}
+#btn-pay{background:var(--green);color:#fff;padding:13px;font-size:14px;font-weight:800;border-radius:10px;width:100%;box-shadow:0 4px 12px rgba(34,197,94,.3);}
+#btn-add-more{background:var(--orange);color:#fff;padding:9px;font-size:12.5px;font-weight:700;border-radius:10px;width:100%;}
+#btn-cancel-order{background:var(--bg);color:var(--red);padding:7px;font-size:12px;font-weight:700;border-radius:10px;width:100%;}
+
+/* ── RAPPORT ── */
+#view-rapport{flex:1;overflow:auto;padding:16px;display:none;flex-direction:column;gap:14px;}
+#view-rapport.active{display:flex;}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:11px;}
+.kpi-card{background:var(--surface);border-radius:var(--r);padding:15px 17px;box-shadow:var(--sh);}
+.kpi-card .kv{font-family:Outfit,sans-serif;font-size:24px;font-weight:800;}
+.kpi-card .kl{font-size:11.5px;color:var(--ink2);margin-top:3px;font-weight:600;}
+.card{background:var(--surface);border-radius:var(--r);box-shadow:var(--sh);padding:17px;}
+
+/* ── ADMIN ── */
+#view-admin{flex:1;overflow:auto;padding:16px;display:none;flex-direction:column;gap:14px;}
+#view-admin.active{display:flex;}
+.card-flat{background:var(--surface);border-radius:var(--r);border:1.5px solid var(--line);}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th{text-align:left;font-size:10.5px;font-weight:700;color:var(--ink2);text-transform:uppercase;letter-spacing:.05em;padding:10px 13px;border-bottom:1.5px solid var(--line);}
+td{padding:10px 13px;border-bottom:1px solid var(--bg);}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:var(--bg);}
+.tag{display:inline-block;padding:3px 11px;border-radius:20px;font-size:11px;font-weight:700;}
+.tag-ok{background:var(--green-bg);color:var(--green);}
+.tag-warn{background:var(--red-bg);color:var(--red);}
+
+/* ── PRINT ── */
+#print-area{display:none;}
+@page{size:80mm auto;margin:3mm;}
+@media print{
+  html,body{height:auto!important;overflow:visible!important;}
+  body *{visibility:hidden!important;}
+  #print-area,#print-area *{visibility:visible!important;}
+  #print-area{display:block!important;position:absolute!important;top:0;left:0;width:74mm;max-width:74mm;font-family:"JetBrains Mono",monospace;color:#000;font-size:12px;}
+}
+
+/* ── MOBILE ── */
+@media(max-width:600px){
+  #table-grid{grid-template-columns:repeat(auto-fill,minmax(90px,1fr));}
+  .om-body{flex-direction:column;height:auto;max-height:75vh;}
+  .om-products{border-right:none;border-bottom:1.5px solid var(--line);max-height:320px;}
+  .om-ticket{width:100%;max-height:320px;}
+  .om-grid{grid-template-columns:repeat(auto-fill,minmax(85px,1fr));}
+  .pin-grid{grid-template-columns:repeat(3,64px);gap:9px;}
+  .pin-key{width:64px;height:64px;font-size:20px;}
+}
+</style>
+</head>
+<body>
+
+<!-- ══ LOGIN ══ -->
+<div id="login-screen">
+  <div class="login-logo">
+    <div style="font-size:52px;">🪑</div>
+    <div class="ln">Tables Douae</div>
+    <div class="ls">Gestion des tables — Café Douae</div>
+  </div>
+  <div class="pin-who">Entrez votre code PIN</div>
+  <div class="pin-dots"><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div></div>
+  <div class="pin-grid" id="pin-keys"></div>
+  <div class="pin-err" id="pin-err"></div>
+</div>
+
+<!-- ══ APP ══ -->
+<div id="app">
+  <!-- TOPBAR -->
+  <div id="topbar">
+    <div class="tl">
+      <span style="font-size:20px;">🪑</span>
+      <div class="vt">Tables Douae</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span id="clock">--:--</span>
+      <span id="who-label" style="font-size:12.5px;font-weight:700;color:var(--ink2);"></span>
+      <button id="btn-logout">⎋ Sortir</button>
+    </div>
+  </div>
+
+  <!-- SECTION TABS -->
+  <div id="section-nav">
+    <button class="sec-tab active" data-sec="cafe">☕ Café</button>
+    <button class="sec-tab" data-sec="terrasse">🏖️ Terrasse</button>
+    <button class="sec-tab" data-sec="rapport">📊 Rapport</button>
+    <button class="sec-tab admin-only" data-sec="admin" style="display:none;">⚙️ Admin</button>
+    <div style="flex:1;"></div>
+    <div style="font-size:12px;color:var(--ink3);align-self:center;" id="table-summary"></div>
+  </div>
+
+  <!-- LEGEND -->
+  <div id="legend">
+    <div class="leg-item"><div class="leg-dot" style="background:var(--green);"></div>Libre</div>
+    <div class="leg-item"><div class="leg-dot" style="background:var(--amber);"></div>Occupée</div>
+    <button class="btn btn-primary btn-sm" id="btn-add-table-quick" style="margin-left:auto;">+ Table</button>
+  </div>
+
+  <!-- TABLE GRID (café + terrasse) -->
+  <div id="table-grid-wrap">
+    <div id="table-grid"></div>
+  </div>
+
+  <!-- RAPPORT -->
+  <div id="view-rapport">
+    <div class="card" style="padding:12px 16px;">
+      <div class="row" style="align-items:flex-end;gap:10px;flex-wrap:wrap;">
+        <div class="field"><label>Mode</label>
+          <select id="rp-mode" onchange="toggleRapportMode()">
+            <option value="jour">Par jour</option>
+            <option value="mois">Par mois</option>
+          </select>
+        </div>
+        <div class="field" id="rp-day-wrap"><label>Jour</label><input type="date" id="rp-date"></div>
+        <div class="field" id="rp-month-wrap" style="display:none;"><label>Mois</label><input type="month" id="rp-month"></div>
+        <button class="btn btn-primary btn-sm" onclick="loadRapport()">Afficher</button>
+        <button class="btn btn-ghost btn-sm" onclick="setRapportToday()">Aujourd'hui</button>
+      </div>
+      <div style="margin-top:7px;font-size:13px;color:var(--ink2);">Période : <b id="rp-label">—</b></div>
+    </div>
+    <div class="kpi-grid">
+      <div class="kpi-card" style="border-left:4px solid var(--orange);"><div class="kv" id="kpi-total">—</div><div class="kl">CA total tables</div></div>
+      <div class="kpi-card" style="border-left:4px solid var(--teal);"><div class="kv" id="kpi-tickets">—</div><div class="kl">Tables servies</div></div>
+      <div class="kpi-card" style="border-left:4px solid var(--violet);"><div class="kv" id="kpi-avg">—</div><div class="kl">Panier moyen</div></div>
+      <div class="kpi-card" style="border-left:4px solid var(--amber);"><div class="kv" id="kpi-cafe">—</div><div class="kl">☕ Café</div></div>
+      <div class="kpi-card" style="border-left:4px solid var(--teal);"><div class="kv" id="kpi-ter">—</div><div class="kl">🏖️ Terrasse</div></div>
+    </div>
+    <div class="card">
+      <h3 class="disp" style="margin:0 0 12px;font-size:15px;">👤 Par serveur</h3>
+      <div id="rp-servers"></div>
+    </div>
+    <div class="card">
+      <h3 class="disp" style="margin:0 0 12px;font-size:15px;">📋 Détail par table</h3>
+      <div id="rp-tables"></div>
+    </div>
+  </div>
+
+  <!-- ADMIN -->
+  <div id="view-admin">
+    <div class="row">
+      <button class="btn btn-primary" id="btn-add-table">+ Ajouter une table</button>
+    </div>
+    <div class="card-flat" style="padding:0;overflow:auto;">
+      <table id="admin-table">
+        <thead><tr><th>Label</th><th>Section</th><th>Capacité</th><th>Statut</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ORDER MODAL -->
+<div class="modal-bg" id="order-modal">
+  <div class="modal order-modal" id="order-modal-inner">
+    <div class="om-head">
+      <div><div class="om-title" id="om-title">Table C1</div><div class="om-sub" id="om-sub">—</div></div>
+      <button onclick="closeOrderModal()" style="color:#fff;font-size:20px;line-height:1;background:rgba(255,255,255,.1);border-radius:8px;padding:4px 10px;">✕</button>
+    </div>
+    <div class="om-body">
+      <div class="om-products">
+        <div class="om-prod-ctrl">
+          <div style="display:flex;gap:8px;">
+            <button class="sec-tab active" style="padding:5px 13px;font-size:12px;" data-osec="all" onclick="setOrderSection('all')">Tout</button>
+            <button class="sec-tab" style="padding:5px 13px;font-size:12px;" data-osec="cafe" onclick="setOrderSection('cafe')">☕</button>
+            <button class="sec-tab" style="padding:5px 13px;font-size:12px;" data-osec="terrasse" onclick="setOrderSection('terrasse')">🏖️</button>
+          </div>
+          <div class="om-cat-tabs" id="om-cat-tabs"></div>
+        </div>
+        <div class="om-grid" id="om-product-grid"></div>
+      </div>
+      <div class="om-ticket">
+        <div class="om-ticket-head">
+          <div class="ot-shop">Café Douae</div>
+          <div class="ot-meta" id="ot-meta">—</div>
+        </div>
+        <div class="om-items" id="om-items"><div style="color:var(--ink3);text-align:center;padding:20px;font-size:13px;">Ticket vide</div></div>
+        <div class="om-totals">
+          <div class="om-tot-row"><span>Sous-total</span><span id="ot-sub">0,00 DH</span></div>
+          <div class="om-tot-row"><span>Remise</span><span id="ot-disc">−0,00 DH</span></div>
+          <div class="om-tot-row total"><span>Total</span><span id="ot-tot">0,00 DH</span></div>
+        </div>
+        <div class="om-actions">
+          <input type="number" id="om-discount" min="0" step="0.5" placeholder="Remise (DH)" oninput="renderOrderTicket()">
+          <select id="om-payment"><option value="especes">💵 Espèces</option><option value="carte">💳 Carte</option><option value="autre">Autre</option></select>
+          <button id="btn-pay">✓ Encaisser & Libérer la table</button>
+          <button id="btn-add-more" onclick="focusProducts()">+ Ajouter des produits</button>
+          <button id="btn-cancel-order" onclick="confirmCancelOrder()">✕ Annuler la commande</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- GENERIC MODAL -->
+<div class="modal-bg" id="modal-bg"><div class="modal" id="modal-inner"></div></div>
+
+<div class="toast hidden" id="toast"></div>
+<div id="print-area"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+const SUPABASE_URL="https://ufokwypkwzwucmdjolxj.supabase.co";
+const SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVmb2t3eXBrd3p3dWNtZGpvbHhqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE3MDAwNDAsImV4cCI6MjA5NzI3NjA0MH0.4Pfex_Cpi9n2UtbchwtOHUD1Kk8Rc1l3bu9hn44Lu6U";
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const SHOP="Café Douae";
+const WIFI="20202020";
+</script>
+<script src="tables-app.js"></script>
+</body>
+</html>
